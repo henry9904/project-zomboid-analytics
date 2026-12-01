@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from sqlalchemy.engine import Engine
 
-from etl import load, pipeline
+from etl import extract, load, pipeline
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -33,4 +33,7 @@ def loaded_warehouse(tmp_path: Path) -> tuple[Engine, dict[str, int]]:
 
 @pytest.fixture()
 def player_stats_df(fixtures_dir: Path) -> pd.DataFrame:
-    return pd.read_csv(fixtures_dir / "player_stats_session_demo.csv")
+    # Read through extract.read so session_id is injected from the filename,
+    # exactly as the real pipeline does.
+    path = fixtures_dir / "player_stats_session_demo.csv"
+    return extract.read(extract.RawFile("player_stats", "demo", path))
